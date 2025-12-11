@@ -84,6 +84,8 @@ npm run dev
 
 Visit `http://localhost:3000`
 
+Vercel: https://digital-menu-eight-mu.vercel.app/
+
 ## Project Structure
 
 ```
@@ -176,6 +178,8 @@ npm run db:studio    # Open Prisma Studio
 2. Import project in Vercel
 3. Add environment variables in Vercel dashboard
 4. Deploy
+
+Live demo: https://digital-menu-eight-mu.vercel.app/
 
 ### Database Setup
 
