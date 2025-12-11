@@ -1,0 +1,101 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+    provider = "prisma-client-js"
+    output   = "../generated/prisma"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model User {
+    id        String   @id @default(cuid())
+    email     String   @unique
+    fullName  String
+    country   String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    restaurants      Restaurant[]
+    verificationCodes VerificationCode[]
+
+    @@index([email])
+}
+
+model VerificationCode {
+    id        String   @id @default(cuid())
+    userId    String?
+    email     String
+    code      String
+    expiresAt DateTime
+    verified  Boolean  @default(false)
+    createdAt DateTime @default(now())
+
+    user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([email])
+    @@index([code])
+}
+
+model Restaurant {
+    id        String   @id @default(cuid())
+    name      String
+    location  String
+    slug      String   @unique
+    userId    String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+    categories Category[]
+
+    @@index([userId])
+    @@index([slug])
+}
+
+model Category {
+    id           String   @id @default(cuid())
+    name         String
+    restaurantId String
+    order        Int      @default(0)
+    createdAt    DateTime @default(now())
+    updatedAt    DateTime @updatedAt
+
+    restaurant Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+    dishes     DishCategory[]
+
+    @@index([restaurantId])
+}
+
+model Dish {
+    id           String   @id @default(cuid())
+    name         String
+    description  String
+    imageUrl     String?
+    price        Float
+    spiceLevel   Int?
+    restaurantId String
+    createdAt    DateTime @default(now())
+    updatedAt    DateTime @updatedAt
+
+    categories DishCategory[]
+
+    @@index([restaurantId])
+}
+
+model DishCategory {
+    id         String   @id @default(cuid())
+    dishId     String
+    categoryId String
+    createdAt  DateTime @default(now())
+
+    dish     Dish     @relation(fields: [dishId], references: [id], onDelete: Cascade)
+    category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+    @@unique([dishId, categoryId])
+    @@index([dishId])
+    @@index([categoryId])
+}
